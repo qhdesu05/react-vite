@@ -1,5 +1,26 @@
+import { useEffect } from "react";
 import "../../styles/users.css";
+
 const UsersTable = () => {
+  useEffect(() => {
+    getData();
+  }, []);
+
+  const getData = async () => {
+    const res = await fetch("http://localhost:8000/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        username: "admin@gmail.com",
+        password: "123456",
+      }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const data = await res.json();
+
+    console.log("check data:", data);
+  };
   return (
     <div>
       <table>
