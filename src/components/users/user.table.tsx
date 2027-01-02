@@ -1,65 +1,96 @@
-import { useEffect } from "react";
-import "../../styles/users.css";
-
+import { useEffect, useState } from "react";
+import { Table, Button, Modal } from "antd";
+import type { TableProps } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
+interface IUser {
+  _id: string;
+  email: string;
+  name: string;
+  role: string;
+}
 const UsersTable = () => {
+  const [listUsers, setListUsers] = useState([]);
+
   useEffect(() => {
     getData();
   }, []);
 
   const getData = async () => {
-    const res = await fetch("http://localhost:8000/api/v1/auth/login", {
-      method: "POST",
-      body: JSON.stringify({
-        username: "admin@gmail.com",
-        password: "123456",
-      }),
+    const access_token =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJpYXQiOjE3OTg3NzkyMTAsImV4cCI6MTg4NTE3OTIxMH0.NX5Wa-J4JaYYzGuNJhtOXQDhwTJR2xYoff5e2G0tu-4";
+    const res = await fetch("http://localhost:8000/api/v1/users/all", {
+      method: "GET",
       headers: {
+        Authorization: `Bearer ${access_token}`,
         "Content-Type": "application/json",
       },
     });
     const data = await res.json();
-
-    console.log("check data:", data);
+    setListUsers(data.data);
   };
+
+  const columns: TableProps<IUser>["columns"] = [
+    {
+      title: "Email",
+      dataIndex: "email",
+      render: (value, record) => {
+        return <div>{record.email}</div>;
+      },
+    },
+    {
+      title: "Name",
+      dataIndex: "name",
+    },
+    {
+      title: "Role",
+      dataIndex: "role",
+    },
+  ];
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const showModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleOk = () => {
+    setIsModalOpen(false);
+  };
+
+  const handleCancel = () => {
+    setIsModalOpen(false);
+  };
+
   return (
     <div>
-      <table>
-        <tr>
-          <th>Company</th>
-          <th>Contact</th>
-          <th>Country</th>
-        </tr>
-        <tr>
-          <td>Alfreds Futterkiste</td>
-          <td>Maria Anders</td>
-          <td>Germany</td>
-        </tr>
-        <tr>
-          <td>Centro comercial Moctezuma</td>
-          <td>Francisco Chang</td>
-          <td>Mexico</td>
-        </tr>
-        <tr>
-          <td>Ernst Handel</td>
-          <td>Roland Mendel</td>
-          <td>Austria</td>
-        </tr>
-        <tr>
-          <td>Island Trading</td>
-          <td>Helen Bennett</td>
-          <td>UK</td>
-        </tr>
-        <tr>
-          <td>Laughing Bacchus Winecellars</td>
-          <td>Yoshi Tannamuri</td>
-          <td>Canada</td>
-        </tr>
-        <tr>
-          <td>Magazzini Alimentari Riuniti</td>
-          <td>Giovanni Rovelli</td>
-          <td>Italy</td>
-        </tr>
-      </table>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <h2>Table Users</h2>
+        <div>
+          <Button icon={<PlusOutlined />} type="primary" onClick={showModal}>
+            Add User
+          </Button>
+        </div>
+      </div>
+
+      <Table dataSource={listUsers} columns={columns} rowKey={"_id"} />
+
+      <Modal
+        title="Basic Modal"
+        closable={{ "aria-label": "Custom Close Button" }}
+        open={isModalOpen}
+        onOk={handleOk}
+        onCancel={handleCancel}
+      >
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+        <p>Some contents...</p>
+      </Modal>
     </div>
   );
 };
