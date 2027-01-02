@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Modal } from "antd";
+import { Table, Button, Modal, Input } from "antd";
 import type { TableProps } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 interface IUser {
@@ -10,6 +10,14 @@ interface IUser {
 }
 const UsersTable = () => {
   const [listUsers, setListUsers] = useState([]);
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [age, setAge] = useState("");
+  const [gender, setGender] = useState("");
+  const [address, setAddress] = useState("");
+  const [role, setRole] = useState("");
 
   useEffect(() => {
     getData();
@@ -81,15 +89,43 @@ const UsersTable = () => {
       <Table dataSource={listUsers} columns={columns} rowKey={"_id"} />
 
       <Modal
-        title="Basic Modal"
-        closable={{ "aria-label": "Custom Close Button" }}
+        title="Add New User"
+        maskClosable={false}
         open={isModalOpen}
         onOk={handleOk}
         onCancel={handleCancel}
       >
-        <p>Some contents...</p>
-        <p>Some contents...</p>
-        <p>Some contents...</p>
+        <div>
+          <label>Name:</label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <label>Email:</label>
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div>
+          <label>Password:</label>
+          <Input.Password
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <div>
+          <label>Age:</label>
+          <Input value={age} onChange={(e) => setAge(e.target.value)} />
+        </div>
+        <div>
+          <label>Gender:</label>
+          <Input value={gender} onChange={(e) => setGender(e.target.value)} />
+        </div>
+        <div>
+          <label>Address:</label>
+          <Input value={address} onChange={(e) => setAddress(e.target.value)} />
+        </div>
+        <div>
+          <label>Role:</label>
+          <Input value={role} onChange={(e) => setRole(e.target.value)} />
+        </div>
       </Modal>
     </div>
   );
