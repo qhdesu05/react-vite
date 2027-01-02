@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
-import { Table, Button, Modal, Input } from "antd";
+import { Table, Button, Modal, Input, notification } from "antd";
 import type { TableProps } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
+
+const access_token =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJpYXQiOjE3OTg3NzkyMTAsImV4cCI6MTg4NTE3OTIxMH0.NX5Wa-J4JaYYzGuNJhtOXQDhwTJR2xYoff5e2G0tu-4";
+
 interface IUser {
   _id: string;
   email: string;
@@ -24,8 +28,6 @@ const UsersTable = () => {
   }, []);
 
   const getData = async () => {
-    const access_token =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDEiLCJpYXQiOjE3OTg3NzkyMTAsImV4cCI6MTg4NTE3OTIxMH0.NX5Wa-J4JaYYzGuNJhtOXQDhwTJR2xYoff5e2G0tu-4";
     const res = await fetch("http://localhost:8000/api/v1/users/all", {
       method: "GET",
       headers: {
@@ -57,16 +59,47 @@ const UsersTable = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const showModal = () => {
-    setIsModalOpen(true);
+  const handleOk = async () => {
+    const res = await fetch("http://localhost:8000/api/v1/users", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        age,
+        gender,
+        address,
+        role,
+      }),
+    });
+    const data = await res.json();
+    if (data.data) {
+      await getData();
+      notification.success({
+        message: "Thêm người dùng thành công",
+      });
+      setIsModalOpen(false);
+    } else {
+      notification.error({
+        message: "Có lỗi xảy ra",
+        description: JSON.stringify(data.message),
+      });
+    }
   };
 
-  const handleOk = () => {
+  const handleCloseModal = () => {
     setIsModalOpen(false);
-  };
-
-  const handleCancel = () => {
-    setIsModalOpen(false);
+    setName("");
+    setEmail("");
+    setPassword("");
+    setAge("");
+    setGender("");
+    setAddress("");
+    setRole("");
   };
 
   return (
@@ -80,7 +113,11 @@ const UsersTable = () => {
       >
         <h2>Table Users</h2>
         <div>
-          <Button icon={<PlusOutlined />} type="primary" onClick={showModal}>
+          <Button
+            icon={<PlusOutlined />}
+            type="primary"
+            onClick={() => setIsModalOpen(true)}
+          >
             Add User
           </Button>
         </div>
@@ -93,7 +130,7 @@ const UsersTable = () => {
         maskClosable={false}
         open={isModalOpen}
         onOk={handleOk}
-        onCancel={handleCancel}
+        onCancel={() => handleCloseModal()}
       >
         <div>
           <label>Name:</label>
